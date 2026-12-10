@@ -6,10 +6,10 @@ from skimage.transform._geometric import _GeometricTransform
 # from skimage.transform._geometric import PolynomialTransform
 #
 # class PolynomialTransform(PolynomialTransform):
-#     def estimate(self, src, dst, order=4):
+#     def from_estimate(self, src, dst, order=4):
 #         src = src.astype(float)
 #         dst = dst.astype(float)
-#         return super().estimate(src, dst, order)
+#         return super().from_estimate(src, dst, order)
 #
 #     def __call__(self, coords):
 #         coords = coords.astype(float)
@@ -30,7 +30,7 @@ class PolynomialTransform(_GeometricTransform):
             raise ValueError("invalid shape of transformation parameters")
         self.params = params
 
-    def estimate(self, source, destination, order=4):
+    def from_estimate(self, source, destination, order=4):
         source = source.astype(float)
         # A = np.vstack([source[:, 0] ** i * source[:, 1] ** j for i in range(order + 1) for j in range(order + 1)]).T
         A = np.vstack([source[:, 0] ** (j - i) * source[:, 1] ** i for j in range(order+1) for i in range(j+1)]).T

@@ -1,9 +1,8 @@
 import numpy as np
 import matplotlib.pyplot as plt
-from matplotlib.widgets import Slider
-from sklearn.neighbors import NearestNeighbors
+# from matplotlib.widgets import Slider
 from skimage.transform import AffineTransform, PolynomialTransform, EuclideanTransform, SimilarityTransform, ProjectiveTransform
-from scipy.optimize import minimize
+# from scipy.optimize import minimize
 
 
 # def ComputeKDE(P, resolution, min_val, max_val):

@@ -310,7 +310,7 @@ def tuple_match(source, destination_KDTree, source_tuple, destination_tuple):
     transformation = estimate_transformation(source_coordinate_tuple[:2], destination_coordinate_tuple[:2])
 
     # transformation = AffineTransform()
-    # transformation.estimate(source_coordinate_tuple[:2], destination_coordinate_tuple[:2])
+    # transformation.from_estimate(source_coordinate_tuple[:2], destination_coordinate_tuple[:2])
 
     # transformation = AffineTransform(transformation_matrix)
     return transformation

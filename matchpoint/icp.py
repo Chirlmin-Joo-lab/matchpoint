@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
-from sklearn.neighbors import NearestNeighbors
 from skimage.transform import AffineTransform, PolynomialTransform
 from matplotlib.collections import LineCollection
 
@@ -63,7 +62,7 @@ def nearest_neighbor(src, dst):
     '''
 
     #assert src.shape == dst.shape
-
+    from sklearn.neighbors import NearestNeighbors
     neigh = NearestNeighbors(n_neighbors=1)
     neigh.fit(dst)
     distances, indices = neigh.kneighbors(src, return_distance=True)
@@ -96,7 +95,7 @@ def nearest_neighbor_pair(pointset1, pointset2, distance_threshold=None):
 
 def direct_match(source, destination, transform=AffineTransform, return_inverse=False, **kwargs):
     transformation = transform()
-    success = transformation.estimate(source, destination, **kwargs)
+    success = transformation.from_estimate(source, destination, **kwargs)
     if not success:
         raise RuntimeError('Direct match failed')
 
@@ -105,7 +104,7 @@ def direct_match(source, destination, transform=AffineTransform, return_inverse=
         # I am not yet sure whether this is a theoretical limitation or whether it is caused by the implementation or
         # rounding errors during calculation
         transformation_inverse = transform()
-        success = transformation_inverse.estimate(destination, source, **kwargs)
+        success = transformation_inverse.from_estimate(destination, source, **kwargs)
         if not success:
             raise RuntimeError('Direct match failed')
     else:
@@ -193,7 +192,7 @@ def icp(source, destination, max_iterations=20, tolerance=0.001, distance_thresh
     show_plot : bool
         If True an interactive plot will open that shows the pointsets in the different iterations.
     kwargs
-        Additional keyword arguments are passed to the kwargs are passed to the transform.estimate.
+        Additional keyword arguments are passed to the kwargs are passed to the transform.from_estimate.
         This should be used when using PolynomialTransform and the order value needs to be changed from the default value.
 
     Returns

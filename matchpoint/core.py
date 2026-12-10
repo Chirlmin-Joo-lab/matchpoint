@@ -20,13 +20,8 @@ from tqdm import tqdm
 from scipy.spatial import distance_matrix, cKDTree
 
 from matchpoint.point_set import overlap_vertices, area, crop_coordinates, determine_vertices, vertices_with_margin
-from matchpoint.icp import icp, nearest_neighbor_pair, nearest_neighbour_match, direct_match
 from matchpoint.polywarp import PolywarpTransform
 from matchpoint.polynomial import PolynomialTransform
-from matchpoint.point_set_simulation import simulate_mapping_test_point_set
-from matchpoint.kernel_correlation import kernel_correlation, compute_kernel_correlation
-from matchpoint.cross_correlation import cross_correlate
-from matchpoint.geometric_hashing import GeometricHashTable
 
 from matchpoint.decorators import return_none_when_executed_by_pycharm
 
@@ -120,6 +115,7 @@ class MatchPoint:
         if transformation is None:
             transformation = SimilarityTransform(translation=[256, 10], rotation=1/360*2*np.pi, scale=[0.98, 0.98])
 
+        from matchpoint.point_set_simulation import simulate_mapping_test_point_set
         source, destination = simulate_mapping_test_point_set(number_of_points, transformation,
                                                               bounds, crop_bounds, fraction_missing,
                                                               error_sigma,
@@ -795,6 +791,7 @@ class MatchPoint:
     def number_of_matched_points(self):
         """int : Number of matched pairs between the source and destination point set
         """
+        # from matchpoint.icp import nearest_neighbor_pair
         # distances, source_indices, destination_indices = \
         #     nearest_neighbor_pair(self.source_to_destination, self.destination)
         #
@@ -1015,6 +1012,7 @@ class MatchPoint:
         if transformation_type is not None:
             self.transformation_type = transformation_type
 
+        from matchpoint.icp import direct_match
         self.transformation, self.transformation_inverse, error = \
             direct_match(self.source, self.destination, transform=self.transform, return_inverse=True, **kwargs)
 
@@ -1053,6 +1051,7 @@ class MatchPoint:
         if transformation_type is not None:
             self.transformation_type = transformation_type
 
+        from matchpoint.icp import nearest_neighbour_match
         self.transformation, self.transformation_inverse, _, _, error = \
             nearest_neighbour_match(self.source, self.destination, transform=self.transform,
                                     initial_transformation=self.transformation, distance_threshold=distance_threshold,
@@ -1090,6 +1089,7 @@ class MatchPoint:
             Keyword arguments passed to the algorithm.
         """
 
+        from matchpoint.icp import icp
         self.transformation, self.transformation_inverse, error, number_of_iterations = \
             icp(self.source, self.destination, distance_threshold_final=distance_threshold,
                 initial_transformation=self.transformation, transform_final=self.transform, verbose=verbose, **kwargs)
@@ -1133,6 +1133,7 @@ class MatchPoint:
         kwargs
             Keyword arguments passed to the algorithm.
         """
+        from matchpoint.kernel_correlation import kernel_correlation
         transformation, result = kernel_correlation(self.get_source(crop, space='destination'), self.get_destination(crop),
                                                     bounds, sigma, plot=plot, **kwargs)
         self.transformation = AffineTransform(matrix=(self.transformation + transformation).params)
@@ -1159,6 +1160,7 @@ class MatchPoint:
         float or NxM numpy.ndarray
             Kernel correlation score
         """
+        from matchpoint.kernel_correlation import compute_kernel_correlation
         return compute_kernel_correlation(self.transformation, self.get_source(crop), self.get_destination(crop),
                                           sigma=sigma, per_point_pair=per_point_pair)
 
@@ -1237,6 +1239,7 @@ class MatchPoint:
             axes[2].set_title('Cross-correlation' + '\n')
             axes[3].set_title('Cross-correlation\nBackground subtracted' + '\n')
 
+        from matchpoint.cross_correlation import cross_correlate
         correlation, self.correlation_conversion_function = cross_correlate(self.get_source(crop, space), self.get_destination(crop, space),
                                                                             kernel_size=kernel_size, gaussian_sigma=gaussian_sigma, divider=divider,
                                                                             normalize=normalize, subtract_background=subtract_background, plot=plot, axes=axes)
@@ -1307,6 +1310,7 @@ class MatchPoint:
         """
         # TODO: The maximum_distance_source is apparently after transformation, this could be confusing.
         #  Either document this well, or change it.
+        from matchpoint.geometric_hashing import GeometricHashTable
         hash_table = GeometricHashTable([self.destination], source_vertices=self.source_vertices,
                                         # initial_source_transformation=self.transformation,
                                         number_of_source_bases=20, number_of_destination_bases='all',
@@ -2028,6 +2032,7 @@ if __name__ == "__main__":
     # mapping.transformation = AffineTransform(rotation=1/360*2*np.pi, scale=1.01, translation=[5,5])
     mapping.show_mapping_transformation()
 
+    from matchpoint.kernel_correlation import kernel_correlation, compute_kernel_correlation
     bounds = ((0.97, 1.1), (-0.05, 0.05), (-20, 20), (-20, 20))
     mapping.kernel_correlation(bounds, strategy='best1bin', maxiter=1000, popsize=50, tol=0.01,
                                mutation=0.25, recombination=0.7, seed=None, callback=None, disp=False,
