@@ -1,7 +1,6 @@
 import numpy as np
 import matplotlib.pyplot as plt
 from matplotlib.widgets import Slider
-from sklearn.neighbors import NearestNeighbors
 from skimage.transform import AffineTransform, PolynomialTransform
 from matplotlib.collections import LineCollection
 
@@ -63,7 +62,7 @@ def nearest_neighbor(src, dst):
     '''
 
     #assert src.shape == dst.shape
-
+    from sklearn.neighbors import NearestNeighbors
     neigh = NearestNeighbors(n_neighbors=1)
     neigh.fit(dst)
     distances, indices = neigh.kneighbors(src, return_distance=True)
